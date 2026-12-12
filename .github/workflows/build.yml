@@ -87,8 +87,9 @@ jobs:
         if: steps.cmp.outputs.changed == 'true'
         run: |
           tag="$(date -u +%Y%m%d%H%M)"
+          title="Xeno Adblock · ${tag:0:4}-${tag:4:2}-${tag:6:2} ${tag:8:2}:${tag:10:2} UTC"
           cd "$RUNNER_TEMP/build/publish"
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "$tag" --notes-file stats.md \
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file stats.md \
             xeno-ads.dat xeno-ads.dat.sha256sum ads.txt ads-strict.txt stats.json stats.md \
             sample-v1.txt critical.txt v2fly-ads.txt NOTICE.md LICENSE
           gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq '.[].tagName' \
