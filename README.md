@@ -5,14 +5,22 @@
 
 Блок-лист рекламы и трекеров для Xray и hysteria2. Один geosite-файл, собирается каждый день. Делал под себя: у меня VPN с клиентами из России, и стандартный `category-ads-all` меня не устроил.
 
-Что с ним не так. Российскую рекламу он пропускает: `adfox.ru`, `target.my.com`, `rs.mail.ru` проходят спокойно. А `googleadservices.com` и `adjust.com` режет. После этого не открываются рекламные ссылки в поиске Google и диплинки из SMS банков. Клиент такое воспринимает как «VPN сломал мне банк», а не как «стало меньше рекламы».
+**Быстрый старт.** Скачайте [xeno-ads.dat](https://github.com/why4m3/xeno-adblock-lists/releases/latest/download/xeno-ads.dat) и начните с тега `ads`. Оба тега уже внутри файла.
+
+[Xray и 3x-ui](#xray--3x-ui) · [Hysteria 2](#hysteria2) · [Автообновление](#автообновление) · [Проверить домен](#проверить-домен) · [Сообщить о проблеме](#что-то-сломалось)
+
+## Какой тег выбрать
 
 В файле два тега:
 
 - `ads` = HaGeZi Multi Pro + v2fly `category-ads-all` + доменные правила RU AdList, минус мой белый список. Его и ставить.
 - `ads-strict` = то же, только HaGeZi Pro++ вместо Pro. Режет больше, в том числе партнёрские ссылки, которыми забиты каналы со скидками. Я его не использую.
 
-Что получилось на моей выборке:
+## Зачем ещё один список
+
+На моей выборке `category-ads-all` пропускал `adfox.ru`, `target.my.com`, `rs.mail.ru`, зато блокировал `googleadservices.com` и `adjust.com`. Из-за этого не открывались рекламные ссылки в поиске Google и диплинки из SMS банков.
+
+Результаты на 24.10.2026. Состав списков с тех пор менялся. [Актуальная статистика сборки](https://github.com/why4m3/xeno-adblock-lists/blob/release/stats.md).
 
 | | Loyalsoldier `category-ads-all` | `xeno-ads.dat:ads` |
 |---|---|---|
@@ -23,7 +31,13 @@
 ## Скачать
 
 - [xeno-ads.dat](https://github.com/why4m3/xeno-adblock-lists/releases/latest/download/xeno-ads.dat) и [sha256](https://github.com/why4m3/xeno-adblock-lists/releases/latest/download/xeno-ads.dat.sha256sum) из последнего релиза
-- `ads.txt` и `ads-strict.txt` там же. Это плоские списки доменов, по ним удобно грепать, если непонятно, почему что-то заблокировано.
+- [ads.txt](https://github.com/why4m3/xeno-adblock-lists/releases/latest/download/ads.txt) и [ads-strict.txt](https://github.com/why4m3/xeno-adblock-lists/releases/latest/download/ads-strict.txt) содержат правила geosite с префиксами `domain:`, `full:`, `regexp:` и т. п. Для Xray и Hysteria 2 достаточно одного `.dat`.
+
+Проверка в Linux из каталога с файлом и контрольной суммой одного релиза:
+
+```sh
+sha256sum -c xeno-ads.dat.sha256sum
+```
 
 Последняя сборка всегда лежит ещё и в ветке [`release`](https://github.com/why4m3/xeno-adblock-lists/tree/release). Релизов хранится 14. Если за день ничего не поменялось, новый не выходит.
 
@@ -43,7 +57,7 @@
 
 `blocked` тут обычный `blackhole`. Старое правило с `geosite:category-ads-all` уберите, иначе `googleadservices.com` и `adjust.com` снова начнут блокироваться.
 
-Без sniffing на входящих доменная блокировка не работает вообще. И `quic` в нём нужен: без него реклама Google по HTTP/3 идёт мимо.
+Если клиент передаёт доменное имя, Xray уже может сравнить его со списком. Если приходит только IP, включите sniffing на входящем подключении, чтобы Xray мог определить имя из трафика. Для HTTP/3 включите `quic`.
 
 ```json
 "sniffing": { "enabled": true, "destOverride": ["http", "tls", "quic"], "routeOnly": true }
@@ -188,9 +202,23 @@ scripts/geolib.py         разбор geosite .dat (protobuf)
 
 Собрать локально: нужны `python3`, `go` и `git`, дальше `scripts/build.sh`. Результат появится в `build/publish/`.
 
+## Проверить домен
+
+Поиск по полному имени в `ads.txt` может пропустить правило для родителя. Например, `domain:adfox.ru` действует и на `ads.adfox.ru`. А `full:adfox.ru` сработал бы только для самого `adfox.ru`.
+
+Из корня копии репозитория запустите команду с путём к тому файлу, который использует сервер. Нужен только Python 3. Проверка работает локально, без запросов к указанным доменам.
+
+```sh
+python3 scripts/check_host.py /usr/local/x-ui/bin/xeno-ads.dat ads.adfox.ru app.adjust.com
+```
+
+Для каждого тега скрипт покажет одно подходящее правило или «нет совпадений». Он проверяет содержимое файла. Если совпадений нет, а сайт недоступен, проверьте остальные правила маршрутизации и DNS-фильтры.
+
 ## Что-то сломалось
 
-Найдите домен в `ads.txt` из [последнего релиза](https://github.com/why4m3/xeno-adblock-lists/releases/latest) и заведите issue: какой домен и что именно не работает. PR тоже подойдёт. Это строка в `config/allowlist.txt` с комментарием, почему её надо пустить. Если сервис важный, добавьте его ещё и в `config/critical.txt`, чтобы он не сломался снова. После мержа в `main` файл пересоберётся сразу.
+[Откройте issue](https://github.com/why4m3/xeno-adblock-lists/issues/new?template=domain.md). Укажите домен, тег, версию файла и что именно не работает. Не публикуйте конфиг, ключи или ссылки из личных сообщений.
+
+Для PR добавьте исключение с причиной в [allowlist.txt](config/allowlist.txt). Если хост критичен, добавьте его и в [critical.txt](config/critical.txt). Учитывайте, что даже исключение `full:` может убрать блокирующее правило родителя целиком для обоих тегов. После слияния изменений в `config/` запустится сборка.
 
 ## Источники
 
