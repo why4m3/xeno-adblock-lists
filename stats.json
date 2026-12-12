@@ -1,0 +1,44 @@
+{
+  "sources": {
+    "hagezi-pro": {
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro-onlydomains.txt",
+      "entries": 234070,
+      "skipped": 0
+    },
+    "hagezi-pro-plus": {
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro.plus-onlydomains.txt",
+      "entries": 248592,
+      "skipped": 0
+    },
+    "ruadlist": {
+      "url": "https://raw.githubusercontent.com/easylist/ruadlist/master/advblock/adservers.txt",
+      "entries": 1504,
+      "skipped": 6273
+    },
+    "v2fly-ads": {
+      "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/release/category-ads-all.txt",
+      "entries": 918,
+      "skipped": 0
+    }
+  },
+  "tags": {
+    "ads": {
+      "sources": [
+        "hagezi-pro",
+        "v2fly-ads",
+        "ruadlist"
+      ],
+      "entries": 235566,
+      "allowlist_removed": 42
+    },
+    "ads-strict": {
+      "sources": [
+        "hagezi-pro-plus",
+        "v2fly-ads",
+        "ruadlist"
+      ],
+      "entries": 250057,
+      "allowlist_removed": 44
+    }
+  }
+}

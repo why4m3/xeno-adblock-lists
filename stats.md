@@ -1,0 +1,30 @@
+Файл: `xeno-ads.dat`, 12034257 байт
+
+| тег | записей | domain | full | regexp | keyword |
+|---|---|---|---|---|---|
+| ads | 235009 | 234941 | 67 | 1 | 0 |
+| ads-strict | 249628 | 249561 | 66 | 1 | 0 |
+
+| источник | записей | пропущено при разборе |
+|---|---|---|
+| [hagezi-pro](https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro-onlydomains.txt) | 234070 | 0 |
+| [hagezi-pro-plus](https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro.plus-onlydomains.txt) | 248592 | 0 |
+| [ruadlist](https://raw.githubusercontent.com/easylist/ruadlist/master/advblock/adservers.txt) | 1504 | 6273 |
+| [v2fly-ads](https://raw.githubusercontent.com/v2fly/domain-list-community/release/category-ads-all.txt) | 918 | 0 |
+
+Критичных хостов проверено: 111
+
+## Sample v1
+
+| List | Sample matches | Critical matches |
+|---|---:|---:|
+| v2fly category-ads-all | 31/56 | 6/111 |
+| ads | 49/56 | 0/111 |
+| ads-strict | 51/56 | 0/111 |
+
+- v2fly category-ads-all (sample misses): `yandexadexchange.net`, `mobile.yandexadexchange.net`, `r.mradx.net`, `ad.vk.com`, `api.vungle.com`, `live.chartboost.com`, `sdk.inmobi.com`, `api16-access-sg.pangle.io`, `sf16-fe-tos-sg.i18n-pglstatp.com`, `adsappier.com`, `ssp.rambler.ru`, `ads.betweendigital.com`, `sync.upravel.com`, `ad.adriver.ru`, `content.adriver.ru`, `static.criteo.net`, `bidder.criteo.com`, `ads.tiktok.com`, `an.facebook.com`, `counter.yadro.ru`, `top100.rambler.ru`, `ad.foxnetworks.com`, `pixel.quantserve.com`, `connect.facebook.net`, `bat.bing.com`
+- v2fly category-ads-all (critical matches): `clck.yandex.ru`, `r.mail.ru`, `www.googleadservices.com`, `app.adjust.com`, `api.onesignal.com`, `api.mindbox.ru`
+- ads (sample misses): `r.mradx.net`, `ad.vk.com`, `sf16-fe-tos-sg.i18n-pglstatp.com`, `adsappier.com`, `ssp.rambler.ru`, `target.my.com`, `connect.facebook.net`
+- ads-strict (sample misses): `r.mradx.net`, `ad.vk.com`, `ssp.rambler.ru`, `target.my.com`, `connect.facebook.net`
+
+Offline rule matches only. See NOTICE.md for source credits and licenses.
