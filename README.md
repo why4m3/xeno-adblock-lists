@@ -1,5 +1,7 @@
 # xeno-ads.dat
 
+[English](README.en.md) · [Сравнение последней сборки](https://github.com/why4m3/xeno-adblock-lists/blob/release/stats.md) · [Повторить проверку](#как-повторить-сравнение)
+
 [![build](https://github.com/why4m3/xeno-adblock-lists/actions/workflows/build.yml/badge.svg)](https://github.com/why4m3/xeno-adblock-lists/actions/workflows/build.yml)
 [![release](https://img.shields.io/github/v/release/why4m3/xeno-adblock-lists?label=release)](https://github.com/why4m3/xeno-adblock-lists/releases/latest)
 
@@ -97,6 +99,20 @@ systemctl restart x-ui
 ```
 
 У себя я перед заменой ещё гоняю файл через `xray run -test` той же версией, что на сервере, и держу прошлый файл для отката. Советую так же.
+
+## Как повторить сравнение
+
+При сборке сравниваются оба готовых тега и исходный `category-ads-all` из **v2fly** до применения белого списка. [Отчёт](https://github.com/why4m3/xeno-adblock-lists/blob/release/stats.md) показывает совпадения, пропуски и задетые критичные хосты. В колонке Sample matches больше совпадений означает больше покрытия этой выборки, в Critical matches цель равна нулю.
+
+[Выборка v1](config/sample-v1.txt) содержит 45 уникальных доменов из прежней проверки маршрутизации Xray и 11 дополнительных рекламных и аналитических хостов. Это новая выборка. Исходные 56 имён из октябрьской таблицы полностью восстановить не удалось. В той таблице сравнение шло в том числе с Loyalsoldier, у которого свой состав `category-ads-all`.
+
+Скачайте из **одного** [релиза](https://github.com/why4m3/xeno-adblock-lists/releases/latest) файлы `xeno-ads.dat`, `v2fly-ads.txt`, `sample-v1.txt` и `critical.txt` в папку `build/publish/`. Из корня репозитория выполните:
+
+```sh
+python3 scripts/compare.py build/publish
+```
+
+Скрипт проверяет совпадения правил без сетевых запросов. Несколько имён могут попадать под одно правило. Результат не измеряет процент скрытой рекламы или доступность сервисов. Старые релизы до появления v1 не содержат всех четырёх файлов.
 
 ## Почему такой состав
 
@@ -220,8 +236,8 @@ python3 scripts/check_host.py /usr/local/x-ui/bin/xeno-ads.dat ads.adfox.ru app.
 
 Для PR добавьте исключение с причиной в [allowlist.txt](config/allowlist.txt). Если хост критичен, добавьте его и в [critical.txt](config/critical.txt). Учитывайте, что даже исключение `full:` может убрать блокирующее правило родителя целиком для обоих тегов. После слияния изменений в `config/` запустится сборка.
 
-## Источники
+## Лицензия и источники
 
-[HaGeZi DNS Blocklists](https://github.com/hagezi/dns-blocklists), [v2fly domain-list-community](https://github.com/v2fly/domain-list-community), [RU AdList](https://github.com/easylist/ruadlist). Лицензии у каждого свои.
+Собственный код проекта распространяется по [GNU GPL версии 3](LICENSE) (`GPL-3.0-only`). Для данных действуют условия источников. HaGeZi публикует списки под GPLv3, v2fly под MIT, RU AdList под CC BY 3.0. Ссылки, авторство и описание изменений собраны в [NOTICE.md](NOTICE.md).
 
 Обе выборки, 56 рекламных доменов и критичные хосты, я собирал руками. Это проверка на здравый смысл, не бенчмарк. На реальном трафике цифры будут другими.

@@ -10,6 +10,8 @@ on:
     paths:
       - "config/**"
       - "scripts/**"
+      - "NOTICE.md"
+      - "LICENSE"
       - ".github/workflows/build.yml"
 
 permissions:
@@ -40,6 +42,8 @@ jobs:
         with:
           python-version: "3.12"
 
+      - run: python3 -m unittest discover -s tests
+
       - name: Build
         run: OUT="$RUNNER_TEMP/build" scripts/build.sh
 
@@ -53,12 +57,17 @@ jobs:
       - name: Compare with published build
         id: cmp
         run: |
-          new="$(cut -d' ' -f1 "$RUNNER_TEMP/build/publish/xeno-ads.dat.sha256sum")"
-          old="$(git ls-remote --exit-code origin refs/heads/release >/dev/null 2>&1 \
-                 && git fetch -q --depth 1 origin release \
-                 && git show FETCH_HEAD:xeno-ads.dat.sha256sum | cut -d' ' -f1 || true)"
-          echo "new=$new old=$old"
-          if [ "$new" = "$old" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+          changed=true
+          if git fetch -q --depth 1 origin release; then
+            changed=false
+            for file in xeno-ads.dat.sha256sum stats.md sample-v1.txt critical.txt v2fly-ads.txt LICENSE NOTICE.md; do
+              if ! git show "FETCH_HEAD:$file" | cmp -s - "$RUNNER_TEMP/build/publish/$file"; then
+                changed=true
+                break
+              fi
+            done
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
       - name: Push to release branch
         if: steps.cmp.outputs.changed == 'true'
@@ -80,7 +89,8 @@ jobs:
           tag="$(date -u +%Y%m%d%H%M)"
           cd "$RUNNER_TEMP/build/publish"
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "$tag" --notes-file stats.md \
-            xeno-ads.dat xeno-ads.dat.sha256sum ads.txt ads-strict.txt stats.json
+            xeno-ads.dat xeno-ads.dat.sha256sum ads.txt ads-strict.txt stats.json stats.md \
+            sample-v1.txt critical.txt v2fly-ads.txt NOTICE.md LICENSE
           gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq '.[].tagName' \
             | tail -n +$((KEEP_RELEASES + 1)) \
             | xargs -r -I{} gh release delete {} --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
