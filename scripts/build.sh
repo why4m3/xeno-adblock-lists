@@ -37,6 +37,8 @@ python3 "$ROOT/scripts/verify_dat.py" "$OUT/publish/$DAT_NAME" \
   > "$OUT/publish/stats.md"
 
 cp "$OUT/stats.json" "$OUT/publish/stats.json"
+cp "$ROOT"/{LICENSE,NOTICE.md} "$ROOT"/config/{sample-v1,critical}.txt "$OUT/v2fly-ads.txt" "$OUT/publish/"
+python3 "$ROOT/scripts/compare.py" "$OUT/publish" >> "$OUT/publish/stats.md"
 (cd "$OUT/publish" && sha256sum "$DAT_NAME" > "$DAT_NAME.sha256sum")
 cat "$OUT/publish/stats.md"
 ls -la "$OUT/publish"

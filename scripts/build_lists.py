@@ -86,7 +86,11 @@ def main():
     parsed, stats = {}, {"sources": {}, "tags": {}}
     for name in needed:
         src = cfg["sources"][name]
-        entries, bad = geolib.PARSERS[src["format"]](fetch(src["url"], cache_dir))
+        raw = fetch(src["url"], cache_dir)
+        entries, bad = geolib.PARSERS[src["format"]](raw)
+        if name == "v2fly-ads":
+            with open(os.path.join(args.out, "v2fly-ads.txt"), "w", encoding="utf-8") as f:
+                f.write(raw)
         if len(entries) < src.get("min_entries", 0):
             sys.exit(f"ERROR: {name}: {len(entries)} entries < min_entries {src['min_entries']}, "
                      "источник обрезан или сменил формат")
